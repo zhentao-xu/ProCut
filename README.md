@@ -32,16 +32,24 @@ ProCut works best when you reuse a prompt across many inputs and have a way to s
 
 [Windows](docs/environments.md#windows-powershell) · [Google Colab](docs/environments.md#google-colab) · [Docker](docs/environments.md#docker) · [Locked dependencies](docs/environments.md#reproduce-the-locked-environment)
 
-### Install from PyPI
+### Choose a demo
 
-For the [PyPI package](https://pypi.org/project/procut/), use Python 3.12 in a virtual environment. For the core API alone, run `python -m pip install procut`. To launch the bundled demo, run both commands below.
+Starting with 0.3.1, `procut demo` opens the general tutorial. Use `procut demo-gsm8k` for the original offline walkthrough.
+
+Use Python 3.12 or newer. Install once, then choose either command.
 
 ```sh
-python -m pip install "procut[notebook]"
-procut demo
+python -m pip install --upgrade "procut[notebook]"
 ```
 
-Each launch creates a fresh editable folder. Use `procut demo --no-launch` to copy the notebook and data without starting JupyterLab. Leave replay selected and run all cells. Both attribution methods work offline.
+| Command | What opens |
+| --- | --- |
+| `procut demo` | Try a recorded model split and five question–answer pairs, then switch to a live model for custom prompts. |
+| `procut demo-gsm8k` | Run the offline replay tutorial with leave-one-out and SHAP. No API key or model download is needed. |
+
+Both demos start in replay mode. For live requests, select `MODEL = "env"` and set `PROCUT_MODEL` and the provider’s key in `.env` in the directory where you run the command, or select a model in the first cell. OpenAI, Ollama and vLLM work with the notebook install. For Anthropic or Gemini install `python -m pip install "procut[notebook,llm]"`. Live requests may incur charges.
+
+Both commands create a fresh editable folder and start JupyterLab. Add `--no-launch` to copy the files only.
 
 ### Install from source
 
@@ -98,9 +106,9 @@ The progress bar counts completed answers. The live walkthrough makes **30 answe
 
 ## Compress your own prompt
 
-[**Open the live OpenAI example**](examples/example.ipynb) · [Run in Colab](https://colab.research.google.com/github/zhentao-xu/ProCut/blob/main/examples/example.ipynb)
+[**Open the general example**](examples/example.ipynb) · [Run in Colab](https://colab.research.google.com/github/zhentao-xu/ProCut/blob/main/examples/example.ipynb)
 
-Enter your key at the hidden prompt, edit the template and five reference answers, and let the LLM split the instructions. The notebook shows each segment’s score and prints a reusable compressed prompt. Live requests may incur charges.
+Choose your model, edit the template and five reference answers, and let the LLM split the instructions. The notebook shows each segment’s score and prints a reusable compressed prompt. Live requests may incur charges.
 
 Install the core package with `python -m pip install -e .` if you skipped the notebook. [Configure your model](docs/providers.md) first. Run Python from the repository root so ProCut can read `PROCUT_MODEL` from your `.env` file.
 

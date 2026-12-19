@@ -1,5 +1,7 @@
 """ProCut prompt compression and public template types."""
 
+from importlib.metadata import PackageNotFoundError, version
+
 from .models import (
     LMConfig,
     Prompt,
@@ -13,7 +15,13 @@ from .models import (
 )
 from .procut import ProCUT
 
+try:
+    __version__ = version("procut")
+except PackageNotFoundError:  # Source tree without package metadata
+    __version__ = "0+unknown"
+
 __all__ = [
+    "__version__",
     "ProCUT",
     "LMConfig",
     "Prompt",

@@ -5,6 +5,7 @@
 !README.md
 !LICENSE
 !src/procut/**/*.py
+!examples/example.ipynb
 !examples/example_gsm8k.ipynb
 !examples/gsm8k_demo.py
 !examples/data/*

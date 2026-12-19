@@ -1,6 +1,6 @@
 [project]
 name = "procut"
-version = "0.3.0"
+version = "0.3.1"
 description = "Prompt compression via segment attribution estimation"
 readme = "PYPI.md"
 license = "MIT"
@@ -39,6 +39,7 @@ build-backend = "hatchling.build"
 packages = ["src/procut"]
 
 [tool.hatch.build.targets.wheel.force-include]
+"examples/example.ipynb" = "procut/_demo/example.ipynb"
 "examples/example_gsm8k.ipynb" = "procut/_demo/example_gsm8k.ipynb"
 "examples/gsm8k_demo.py" = "procut/_demo/gsm8k_demo.py"
 "examples/data/gsm8k_five.json" = "procut/_demo/data/gsm8k_five.json"

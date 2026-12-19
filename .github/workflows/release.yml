@@ -31,6 +31,7 @@ jobs:
         run: |
           python -m pip install build twine
           python -m build
+          python scripts/check_release.py dist/*
           python -m twine check --strict dist/*
       - name: Test the installed wheel outside the checkout
         run: |
@@ -39,11 +40,13 @@ jobs:
           wheel=$(realpath dist/*.whl)
           cd "$RUNNER_TEMP"
           python -m pip install "$wheel"
-          python -c "from procut import ProCUT"
+          python -c "from importlib.metadata import version; import procut; assert procut.__version__ == version('procut')"
           python -m pip install "${wheel}[notebook]"
           python -m pip check
           procut demo --no-launch
-          python "$GITHUB_WORKSPACE/scripts/check_notebook.py" procut-demo-*/examples
+          test -f procut-demo-*/examples/example.ipynb
+          procut demo-gsm8k --no-launch
+          python "$GITHUB_WORKSPACE/scripts/check_notebook.py" procut-demo-gsm8k-*/examples
       - uses: actions/upload-artifact@v4
         with:
           name: distributions
