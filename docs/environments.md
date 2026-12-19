@@ -10,7 +10,7 @@ Choose one installation method. These commands use the virtual environment direc
 
 ```powershell
 py -3.12 -m venv .venv
-.venv\Scripts\python.exe -m pip install --upgrade "procut[notebook]"
+.venv\Scripts\python.exe -m pip install --upgrade "procut[notebook]>=0.3.3"
 ```
 
 **Install from source**

@@ -45,7 +45,7 @@ Start in a working directory of your choice. If you already have an active virtu
 ```sh
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install --upgrade "procut[notebook]"
+python -m pip install --upgrade "procut[notebook]>=0.3.3"
 ```
 
 For the Python API alone, use `python -m pip install procut`. [View on PyPI](https://pypi.org/project/procut/)
@@ -80,6 +80,7 @@ Each launch creates a new editable folder. Add `--no-launch` to copy the files o
 
 - **Using Python 3.13?** Replace `python3.12` with `python3.13`.
 - **Command missing or wrong version?** Activate the environment where you installed ProCut. Run `python -m pip show procut` to check the version and location. Use 0.3.3 or later for the progress option.
+- **pip only lists older versions?** Refresh the index with `python -m pip install --upgrade --no-cache-dir --index-url https://pypi.org/simple "procut[notebook]>=0.3.3"`.
 - **Missing SHAP?** Repeat the notebook installation command for your chosen method and restart the kernel.
 - **Editing the original notebook?** Run `jupyter lab --notebook-dir=. examples/example.ipynb` from the repository root to keep the documentation visible.
 
