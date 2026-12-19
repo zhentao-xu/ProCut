@@ -34,7 +34,7 @@ ProCut works best when you reuse a prompt across many inputs and have a way to s
 
 ### Install from PyPI
 
-Once the first [PyPI release](https://pypi.org/project/procut/) is available, use Python 3.12 in a virtual environment. For the core API alone, run `python -m pip install procut`. To launch the bundled demo, run both commands below.
+For the [PyPI package](https://pypi.org/project/procut/), use Python 3.12 in a virtual environment. For the core API alone, run `python -m pip install procut`. To launch the bundled demo, run both commands below.
 
 ```sh
 python -m pip install "procut[notebook]"
@@ -97,6 +97,10 @@ MODEL = "replay"
 The progress bar counts completed answers. The live walkthrough makes **30 answer requests with leave-one-out** or **50 with SHAP**, including 10 for the before-and-after check. Hosted providers may charge for them. [Test the connection with one request](docs/providers.md#test-the-connection) first.
 
 ## Compress your own prompt
+
+[**Open the live OpenAI example**](examples/example.ipynb) · [Run in Colab](https://colab.research.google.com/github/zhentao-xu/ProCut/blob/main/examples/example.ipynb)
+
+Enter your key at the hidden prompt, edit the template and five reference answers, and let the LLM split the instructions. The notebook shows each segment’s score and prints a reusable compressed prompt. Live requests may incur charges.
 
 Install the core package with `python -m pip install -e .` if you skipped the notebook. [Configure your model](docs/providers.md) first. Run Python from the repository root so ProCut can read `PROCUT_MODEL` from your `.env` file.
 

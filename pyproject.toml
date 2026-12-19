@@ -47,7 +47,7 @@ packages = ["src/procut"]
 "examples/data/README.md" = "procut/_demo/data/README.md"
 
 [tool.hatch.build.targets.sdist]
-include = ["/src/procut", "/PYPI.md", "/examples/example_gsm8k.ipynb", "/examples/gsm8k_demo.py", "/examples/data/gsm8k_five.json", "/examples/data/gsm8k_replay.json", "/examples/data/GSM8K-LICENSE", "/examples/data/README.md", "/docs/providers.md", "/tests", "/README.md", "/CITATION.cff", "/LICENSE", "/pyproject.toml", "/.env.example", "/.gitignore"]
+include = ["/src/procut", "/PYPI.md", "/examples/example.ipynb", "/examples/example_gsm8k.ipynb", "/examples/gsm8k_demo.py", "/examples/data/gsm8k_five.json", "/examples/data/gsm8k_replay.json", "/examples/data/GSM8K-LICENSE", "/examples/data/README.md", "/docs/providers.md", "/tests", "/README.md", "/CITATION.cff", "/LICENSE", "/pyproject.toml", "/.env.example", "/.gitignore"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
