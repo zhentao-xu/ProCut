@@ -192,15 +192,12 @@ Bug reports, documentation improvements and new benchmark adapters are welcome. 
 If you use ProCut in your research, please cite the [EMNLP 2025 paper](https://aclanthology.org/2025.emnlp-industry.20/). GitHub's **Cite this repository** option uses [CITATION.cff](CITATION.cff).
 
 ```bibtex
-@inproceedings{xu-etal-2025-procut,
-  title     = {{ProCut}: {LLM} Prompt Compression via Attribution Estimation},
-  author    = {Xu, Zhentao and Li, Fengyi and Chen, Albert C. and Wang, Xiaofeng},
-  booktitle = {Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing: Industry Track},
-  year      = {2025},
-  pages     = {285--309},
-  publisher = {Association for Computational Linguistics},
-  doi       = {10.18653/v1/2025.emnlp-industry.20},
-  url       = {https://aclanthology.org/2025.emnlp-industry.20/}
+@inproceedings{xu2025procut,
+  title={ProCut: LLM Prompt Compression via Attribution Estimation},
+  author={Xu, Zhentao and Li, Fengyi and Chen, Albert C and Wang, Xiaofeng},
+  booktitle={Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing: Industry Track},
+  pages={285--309},
+  year={2025}
 }
 ```
 
