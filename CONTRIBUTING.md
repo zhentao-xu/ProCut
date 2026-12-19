@@ -4,7 +4,7 @@ A useful contribution can be a small failing example, a clearer model setup, a b
 
 ## Set up a development environment
 
-Clone the repository and create a Python 3.12 environment as shown in the [quickstart](README.md#quickstart). From the repository root, install the development dependencies and run the checks.
+Follow the [source installation steps](README.md#install-from-source) in a Python 3.12 virtual environment. From the repository root, install the development dependencies and run the checks.
 
 ```sh
 python -m pip install -e '.[notebook,benchmarks,attribution,llm,semantic,test]'

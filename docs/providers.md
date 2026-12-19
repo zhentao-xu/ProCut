@@ -124,7 +124,7 @@ reply = invoke_llm(
 print(reply)
 ```
 
-Then use [the Python example](../README.md#compress-your-own-prompt) or restart the notebook kernel and run all cells.
+Then use [the Python example](python-api.md) or restart the notebook kernel and run all cells.
 
 ## Troubleshooting
 
