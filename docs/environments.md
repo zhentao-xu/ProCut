@@ -4,17 +4,25 @@ The [quickstart](../README.md#quickstart) uses Python 3.12. [GitHub Actions](htt
 
 ## Windows PowerShell
 
-Use a short checkout path. These commands call the environment directly, so PowerShell activation is optional.
+Choose one installation method. These commands use the virtual environment directly, so PowerShell activation is optional.
+
+**Install with pip**
+
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\python.exe -m pip install --upgrade "procut[notebook]"
+```
+
+**Install from source**
 
 ```powershell
 git clone https://github.com/zhentao-xu/ProCut.git
 cd ProCut
 py -3.12 -m venv .venv
 .venv\Scripts\python.exe -m pip install -e ".[notebook]"
-.venv\Scripts\jupyter.exe lab --notebook-dir=. examples/example_gsm8k.ipynb
 ```
 
-Leave `MODEL = "replay"` selected and run all cells. In step 3, set `METHOD = "shap"` and rerun from that cell to compare. HumanEval and MBPP code execution requires an [isolated Unix environment](benchmarks.md#running-code-benchmarks).
+**Launch a demo** with `.venv\Scripts\procut.exe demo` or `.venv\Scripts\procut.exe demo-gsm8k`. Leave `MODEL = "replay"` selected and run all cells. HumanEval and MBPP code execution requires an [isolated Unix environment](benchmarks.md#running-code-benchmarks).
 
 ## Reproduce the locked environment
 
@@ -40,9 +48,9 @@ Open the localhost link printed by Jupyter and keep its token private. Download 
 
 ## Google Colab
 
-[Open the GSM8K tutorial in Colab](https://colab.research.google.com/github/zhentao-xu/ProCut/blob/main/examples/example_gsm8k.ipynb). Choose a Python 3.12 CPU runtime, leave `MODEL = "replay"` selected and choose **Runtime → Run all**. The setup cell downloads the public repository and installs the demo dependencies. No GPU or model key is needed. If Colab asks for a restart, restart the session and run all cells again.
+[Open the ProCut demo in Colab](https://colab.research.google.com/github/zhentao-xu/ProCut/blob/main/examples/example.ipynb). Choose a Python 3.12 CPU runtime, leave `MODEL = "replay"` selected and choose **Runtime → Run all**. The first run installs missing dependencies. No GPU, API key or repository upload is needed. If Colab requests a restart, restart the session and run all cells again.
 
-**Private repositories** require GitHub access to open the notebook. The runtime cannot use your browser’s GitHub login to download the other files. Download **Code → Download ZIP** from GitHub and upload `ProCut-main.zip` in Colab’s Files panel before running. If the direct link cannot open the private notebook, extract the ZIP locally and use **File → Upload notebook** with `examples/example_gsm8k.ipynb`. Only upload code you are authorized to share with Colab.
+For the separate math benchmark walkthrough, [open the GSM8K notebook](https://github.com/zhentao-xu/ProCut/blob/main/examples/example_gsm8k.ipynb).
 
 ## What CI verifies
 

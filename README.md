@@ -30,53 +30,62 @@ ProCut works best when you reuse a prompt across many inputs and have a way to s
 
 ## Quickstart
 
-[Windows](docs/environments.md#windows-powershell) · [Google Colab](docs/environments.md#google-colab) · [Docker](docs/environments.md#docker) · [Locked dependencies](docs/environments.md#reproduce-the-locked-environment)
+Use **Python 3.12 or 3.13**. Choose **one** installation method below, then [launch a demo](#launch-a-demo). Both demos run on a CPU without an API key after installation.
 
-### Choose a demo
+| Install with [pip](#option-a-install-with-pip) | Install [from source](#option-b-install-from-source) |
+| --- | --- |
+| Recommended for running the demos or using the Python API. | Choose this to edit the code or contribute. Requires Git. |
 
-`procut demo` opens the general tutorial with SHAP selected by default. Use `procut demo-gsm8k` for the original offline walkthrough.
+The commands below use macOS or Linux. See [Windows PowerShell](docs/environments.md#windows-powershell), [Google Colab](https://colab.research.google.com/github/zhentao-xu/ProCut/blob/main/examples/example.ipynb), [Docker](docs/environments.md#docker) or [locked dependencies](docs/environments.md#reproduce-the-locked-environment) for other setups.
 
-Use Python 3.12 or newer. Install once, then choose either command.
+### Option A. Install with pip
+
+Start in a working directory of your choice. If you already have an active virtual environment, run just the last line.
 
 ```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
 python -m pip install --upgrade "procut[notebook]"
 ```
 
-| Command | What opens |
-| --- | --- |
-| `procut demo` | Try a recorded model split and five question–answer pairs, then switch to a live model for custom prompts. |
-| `procut demo-gsm8k` | Run the offline replay tutorial with leave-one-out and SHAP. No API key or model download is needed. |
+For the Python API alone, use `python -m pip install procut`. [View on PyPI](https://pypi.org/project/procut/)
 
-Both demos start in replay mode. For live requests, select `MODEL = "env"` and set `PROCUT_MODEL` and the provider’s key in `.env` in the directory where you run the command, or select a model in the first cell. OpenAI, Ollama and vLLM work with the notebook install. For Anthropic or Gemini install `python -m pip install "procut[notebook,llm]"`. Live requests may incur charges.
+### Option B. Install from source
 
-Both commands create a fresh editable folder and start JupyterLab. Add `--no-launch` to copy the files only.
-
-### Install from source
-
-Use **Python 3.12**. On macOS or Linux, run these commands in a terminal. If you already have a checkout, start at the virtual environment step in the project root.
+Clone the repository and install it in editable mode. Changes to the Python source take effect when you restart the kernel.
 
 ```sh
 git clone https://github.com/zhentao-xu/ProCut.git
 cd ProCut
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -e '.[notebook]'
-jupyter lab --notebook-dir=. examples/example_gsm8k.ipynb
+python -m pip install -e ".[notebook]"
 ```
 
-Leave `MODEL = "replay"` in the first code cell and choose **Run → Run All Cells**. The demo runs on a CPU with no API key, network connection or model download. It replays [recorded Qwen2.5 3B answers](examples/data/README.md) and computes attribution and pruning decisions from scratch.
+### Launch a demo
 
-The notebook install includes **leave-one-out and SHAP**. To compare them, change `METHOD = "loo"` to `METHOD = "shap"` in step 3 and rerun that cell and the cells below it.
+Run **one** command in the same terminal.
+
+| Command | What you’ll see |
+| --- | --- |
+| `procut demo` | [General tutorial](examples/example.ipynb) · Use SHAP to identify helpful and harmful instructions, then compare answers before and after compression. |
+| `procut demo-gsm8k` | [GSM8K tutorial](examples/example_gsm8k.ipynb) · Build a math prompt and compare leave-one-out with SHAP on five examples. |
+
+In JupyterLab, leave `MODEL = "replay"` selected and choose **Run → Run All Cells**. The progress bar counts scored answers. Replay can finish almost instantly.
+
+Each launch creates a new editable folder. Add `--no-launch` to copy the files only.
 
 <details>
-<summary>Already installed ProCut and seeing a missing file or module?</summary>
+<summary>Installation tips and troubleshooting</summary>
 
-- **JupyterLab can’t find the README or provider guide.** Run the launch command above from the directory containing `pyproject.toml`. The `--notebook-dir=.` flag keeps the whole repository visible in the file browser.
-- **No module named shap.** In the activated environment, rerun `python -m pip install -e '.[notebook]'` from the updated project root. Select that environment’s kernel and restart it.
+- **Using Python 3.13?** Replace `python3.12` with `python3.13`.
+- **Command missing or wrong version?** Activate the environment where you installed ProCut. Run `python -m pip show procut` to check the version and location. Use 0.3.3 or later for the progress option.
+- **Missing SHAP?** Repeat the notebook installation command for your chosen method and restart the kernel.
+- **Editing the original notebook?** Run `jupyter lab --notebook-dir=. examples/example.ipynb` from the repository root to keep the documentation visible.
 
 </details>
 
-### What to look for
+### What to look for in the GSM8K demo
 
 The notebook builds a grade-school math prompt following [Table 6 of the paper](docs/ProCut.pdf). It keeps the question and answer format fixed, then removes each optional segment in turn. A positive **leave-one-out** score means accuracy fell when that segment was removed.
 
@@ -98,11 +107,11 @@ MODEL = "replay"
 # MODEL = "env"  # Read PROCUT_MODEL from .env
 ```
 
-- [OpenAI](docs/providers.md#openai) works with the notebook install. For [Anthropic](docs/providers.md#anthropic) or [Gemini](docs/providers.md#google-gemini), first run `python -m pip install -e '.[notebook,llm]'`.
+- [OpenAI](docs/providers.md#openai) works with the notebook install. For [Anthropic](docs/providers.md#anthropic) or [Gemini](docs/providers.md#google-gemini), install `python -m pip install "procut[notebook,llm]"` from PyPI or `python -m pip install -e ".[notebook,llm]"` from source.
 - [Local Ollama](docs/providers.md#local-ollama) needs a running server and `ollama pull qwen2.5:3b`. For [vLLM](docs/providers.md#vllm), replace `procut-demo` with your server's model name.
 - To reuse settings, copy [`.env.example`](.env.example) to `.env`, uncomment one provider block and fill in its key if required. Choose `MODEL = "env"` in the notebook.
 
-The progress bar counts completed answers. The live walkthrough makes **30 answer requests with leave-one-out** or **50 with SHAP**, including 10 for the before-and-after check. Hosted providers may charge for them. [Test the connection with one request](docs/providers.md#test-the-connection) first.
+The live GSM8K walkthrough makes **30 answer requests with leave-one-out** or **50 with SHAP**, including 10 for the before-and-after check. Hosted providers may charge for them. [Test the connection with one request](docs/providers.md#test-the-connection) first.
 
 ## Compress your own prompt
 
