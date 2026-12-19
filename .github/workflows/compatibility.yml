@@ -1,0 +1,50 @@
+name: Compatibility
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+concurrency:
+  group: compatibility-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  PYTHONUTF8: "1"
+  HF_HUB_OFFLINE: "1"
+  LITELLM_LOCAL_MODEL_COST_MAP: "True"
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    continue-on-error: ${{ matrix.python == '3.14' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install only the documented notebook dependencies
+        run: |
+          python -m pip install -e ".[notebook]"
+          python -m pip check
+          python scripts/check_notebook.py
+      - name: Exercise benchmarks and mocked providers
+        run: |
+          python -m pip install -e ".[notebook,benchmarks,llm,semantic,test]"
+          python -m pip check
+          python -m pytest -q
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check_release.py
+      - run: docker build -t procut .
+      - run: docker run --rm --network none procut python scripts/check_notebook.py

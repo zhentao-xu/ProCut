@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use ProCut in your research, please cite the EMNLP 2025 paper below."
+title: "ProCut"
+type: software
+authors:
+  - name: "ProCut contributors"
+repository-code: "https://github.com/zhentao-xu/ProCut"
+version: "0.3.0"
+license: MIT
+preferred-citation:
+  type: conference-paper
+  title: "ProCut: LLM Prompt Compression via Attribution Estimation"
+  authors:
+    - family-names: Xu
+      given-names: Zhentao
+    - family-names: Li
+      given-names: Fengyi
+    - family-names: Chen
+      given-names: Albert C.
+    - family-names: Wang
+      given-names: Xiaofeng
+  collection-title: "Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing: Industry Track"
+  publisher:
+    name: "Association for Computational Linguistics"
+  year: 2025
+  month: 11
+  start: 285
+  end: 309
+  doi: "10.18653/v1/2025.emnlp-industry.20"
+  url: "https://aclanthology.org/2025.emnlp-industry.20/"

@@ -1,0 +1,66 @@
+[project]
+name = "procut"
+version = "0.3.0"
+description = "Prompt compression via segment attribution estimation"
+readme = "PYPI.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.27", "langchain-core>=0.3.30,<0.4",
+    "numpy>=1.26,<2.4", "pandas>=2.2,<3", "pydantic>=2.10,<3",
+    "python-dotenv>=1", "rich>=13", "tabulate>=0.9", "tqdm>=4.66",
+]
+
+[project.scripts]
+procut = "procut.cli:main"
+
+[project.urls]
+Repository = "https://github.com/zhentao-xu/ProCut"
+Paper = "https://aclanthology.org/2025.emnlp-industry.20/"
+Issues = "https://github.com/zhentao-xu/ProCut/issues"
+
+[project.optional-dependencies]
+notebook = [
+    "jupyterlab>=4", "ipykernel>=6", "ipywidgets>=8", "matplotlib>=3.8",
+    "seaborn>=0.13", "procut[attribution]",
+]
+benchmarks = ["datasets>=3,<5", "nltk>=3.9", "rouge-score>=0.1.2"]
+attribution = ["scikit-learn>=1.4", "scipy>=1.12", "shap>=0.46,<0.51"]
+llm = ["litellm>=1.60,<2,!=1.82.7,!=1.82.8"]
+semantic = ["langchain-experimental>=0.3,<0.4", "langchain-openai>=0.3,<0.4"]
+test = ["pytest>=8", "ruff", "ty", "codespell", "nbclient>=0.10", "nbformat>=5.10"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/procut"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"examples/example_gsm8k.ipynb" = "procut/_demo/example_gsm8k.ipynb"
+"examples/gsm8k_demo.py" = "procut/_demo/gsm8k_demo.py"
+"examples/data/gsm8k_five.json" = "procut/_demo/data/gsm8k_five.json"
+"examples/data/gsm8k_replay.json" = "procut/_demo/data/gsm8k_replay.json"
+"examples/data/GSM8K-LICENSE" = "procut/_demo/data/GSM8K-LICENSE"
+"examples/data/README.md" = "procut/_demo/data/README.md"
+
+[tool.hatch.build.targets.sdist]
+include = ["/src/procut", "/PYPI.md", "/examples/example_gsm8k.ipynb", "/examples/gsm8k_demo.py", "/examples/data/gsm8k_five.json", "/examples/data/gsm8k_replay.json", "/examples/data/GSM8K-LICENSE", "/examples/data/README.md", "/docs/providers.md", "/tests", "/README.md", "/CITATION.cff", "/LICENSE", "/pyproject.toml", "/.env.example", "/.gitignore"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.ty.environment]
+extra-paths = ["examples", "src"]
+
+[tool.codespell]
+ignore-words-list = "rouge"

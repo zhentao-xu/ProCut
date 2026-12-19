@@ -1,0 +1,186 @@
+# ProCut: LLM Prompt Compression via Attribution Estimation
+
+**Official implementation** · [**EMNLP 2025 Industry Track**](https://aclanthology.org/2025.emnlp-industry.20/)
+
+Zhentao Xu, Fengyi Li, Albert C. Chen and Xiaofeng Wang
+
+[**Paper PDF**](docs/ProCut.pdf) · [**Quickstart**](#quickstart) · [**GSM8K notebook**](examples/example_gsm8k.ipynb) · [Model setup](docs/providers.md) · [Benchmarks](docs/benchmarks.md) · [BibTeX](#citation-and-license)
+
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zhentao-xu/ProCut/blob/main/examples/example_gsm8k.ipynb)
+[![Compatibility](https://github.com/zhentao-xu/ProCut/actions/workflows/compatibility.yml/badge.svg?branch=main)](https://github.com/zhentao-xu/ProCut/actions/workflows/compatibility.yml)
+
+**Which parts of your prompt actually help?** ProCut measures how each instruction or example affects model accuracy, then removes low-scoring segments to produce a shorter, reusable prompt. No training is required.
+
+[Open in Colab](https://colab.research.google.com/github/zhentao-xu/ProCut/blob/main/examples/example_gsm8k.ipynb) and choose **Runtime → Run all** on a Python 3.12 CPU runtime. [Private repository setup](docs/environments.md#google-colab) requires one extra upload.
+
+Try it on five GSM8K questions in the [offline notebook](examples/example_gsm8k.ipynb). Compare leave-one-out and SHAP, inspect the shortened prompt, and check its accuracy without an API key.
+
+![ProCut splits a math prompt, scores three optional segments and removes the reasoning cue. The question and answer format stay fixed. The template shrinks from 555 to 493 characters.](docs/procut.svg)
+
+## Is ProCut right for you?
+
+ProCut works best when you reuse a prompt across many inputs and have a way to score the answers. You pay the cost of evaluating prompt variants up front, then reuse the selected template.
+
+| If you want to… | Start here |
+| --- | --- |
+| See which instructions and examples help a model | [Run the five-question demo](#quickstart) offline |
+| Shorten a prompt in your application | [Use the Python API](#compress-your-own-prompt) with your model and development data |
+| Compare attribution methods or evaluate a new task | [Choose a benchmark and estimator](docs/benchmarks.md) |
+| Add a model, metric or compression method | [Explore the code](#how-the-repository-fits-together) and [contribution guide](CONTRIBUTING.md) |
+
+## Quickstart
+
+[Windows](docs/environments.md#windows-powershell) · [Google Colab](docs/environments.md#google-colab) · [Docker](docs/environments.md#docker) · [Locked dependencies](docs/environments.md#reproduce-the-locked-environment)
+
+### Install from PyPI
+
+Once the first [PyPI release](https://pypi.org/project/procut/) is available, use Python 3.12 in a virtual environment. For the core API alone, run `python -m pip install procut`. To launch the bundled demo, run both commands below.
+
+```sh
+python -m pip install "procut[notebook]"
+procut demo
+```
+
+Each launch creates a fresh editable folder. Use `procut demo --no-launch` to copy the notebook and data without starting JupyterLab. Leave replay selected and run all cells. Both attribution methods work offline.
+
+### Install from source
+
+Use **Python 3.12**. On macOS or Linux, run these commands in a terminal. If you already have a checkout, start at the virtual environment step in the project root.
+
+```sh
+git clone https://github.com/zhentao-xu/ProCut.git
+cd ProCut
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[notebook]'
+jupyter lab --notebook-dir=. examples/example_gsm8k.ipynb
+```
+
+Leave `MODEL = "replay"` in the first code cell and choose **Run → Run All Cells**. The demo runs on a CPU with no API key, network connection or model download. It replays [recorded Qwen2.5 3B answers](examples/data/README.md) and computes attribution and pruning decisions from scratch.
+
+The notebook install includes **leave-one-out and SHAP**. To compare them, change `METHOD = "loo"` to `METHOD = "shap"` in step 3 and rerun that cell and the cells below it.
+
+<details>
+<summary>Already installed ProCut and seeing a missing file or module?</summary>
+
+- **JupyterLab can’t find the README or provider guide.** Run the launch command above from the directory containing `pyproject.toml`. The `--notebook-dir=.` flag keeps the whole repository visible in the file browser.
+- **No module named shap.** In the activated environment, rerun `python -m pip install -e '.[notebook]'` from the updated project root. Select that environment’s kernel and restart it.
+
+</details>
+
+### What to look for
+
+The notebook builds a grade-school math prompt following [Table 6 of the paper](docs/ProCut.pdf). It keeps the question and answer format fixed, then removes each optional segment in turn. A positive **leave-one-out** score means accuracy fell when that segment was removed.
+
+In the replay, removing *“Let's think step-by-step before generating the final answer”* improves exact match from **3/5 to 4/5**. The shorter prompt keeps the role and worked examples. The diagram counts characters with the examples filled in and `{question}` left as a placeholder.
+
+These five GSM8K training questions illustrate the method. They also informed the pruning decision. **Test the final prompt on held-out examples** before relying on the result.
+
+### Connect a live model
+
+In the [notebook](examples/example_gsm8k.ipynb), leave the replay line in place and uncomment **one** model below it. Restart the kernel and run all cells. For a hosted model, enter the key when the hidden prompt appears. Keep real keys out of code cells.
+
+```python
+MODEL = "replay"
+# MODEL = "openai/gpt-5.4-mini"
+# MODEL = "anthropic/claude-haiku-4-5-20251001"
+# MODEL = "gemini/gemini-3.6-flash"
+# MODEL = "ollama/qwen2.5:3b"
+# MODEL = "vllm/procut-demo"
+# MODEL = "env"  # Read PROCUT_MODEL from .env
+```
+
+- [OpenAI](docs/providers.md#openai) works with the notebook install. For [Anthropic](docs/providers.md#anthropic) or [Gemini](docs/providers.md#google-gemini), first run `python -m pip install -e '.[notebook,llm]'`.
+- [Local Ollama](docs/providers.md#local-ollama) needs a running server and `ollama pull qwen2.5:3b`. For [vLLM](docs/providers.md#vllm), replace `procut-demo` with your server's model name.
+- To reuse settings, copy [`.env.example`](.env.example) to `.env`, uncomment one provider block and fill in its key if required. Choose `MODEL = "env"` in the notebook.
+
+The progress bar counts completed answers. The live walkthrough makes **30 answer requests with leave-one-out** or **50 with SHAP**, including 10 for the before-and-after check. Hosted providers may charge for them. [Test the connection with one request](docs/providers.md#test-the-connection) first.
+
+## Compress your own prompt
+
+Install the core package with `python -m pip install -e .` if you skipped the notebook. [Configure your model](docs/providers.md) first. Run Python from the repository root so ProCut can read `PROCUT_MODEL` from your `.env` file.
+
+The example below makes six model calls. `<SPLIT>` marks the boundaries between instructions. The first two segments are candidates for removal. `Mask.USE` protects the question and output rule.
+
+```python
+import os
+
+import pandas as pd
+
+from procut import LMConfig, ProCUT
+from procut import PromptMaskScorerFactoryColumnMaskValue as Mask
+
+data = pd.DataFrame(
+    [
+        {"question": "What is 6 times 7?", "answer": "42"},
+        {"question": "What is 100 minus 19?", "answer": "81"},
+    ]
+)
+
+template = "<SPLIT>".join(
+    [
+        "You are a math tutor.",
+        "Check your work.",
+        "Question: {question}\nReply with the number alone.",
+    ]
+)
+
+compressed, full, retained = ProCUT(verbose="silent").run(
+    template,
+    data=data,
+    prompt_splitter_name="labeled",
+    column_mask=[Mask.CALCULATE_CONTRIBUTION] * 2 + [Mask.USE],
+    llm_config_for_answering=LMConfig(lm_id=os.environ["PROCUT_MODEL"], lm_args={}),
+    evaluation_method_name="exact_match",
+    attribution_estimation_method="loo",
+    pruner_hard_remove_threshold=0.0,
+)
+
+for segment, score in full:
+    print(f"{score:+.2f}  {segment.template}")
+
+print(compressed.compile().format(question="What is 8 times 9?"))
+```
+
+`full` contains every measured segment and its score. `retained` contains the original scores of the surviving segments. The last line renders a new prompt locally. To measure the effect of removing several instructions together, [evaluate the compressed template again](docs/benchmarks.md#evaluate-a-template).
+
+For your own data, change the rows and match each input column to a placeholder. Use `data_input_col_names` and `data_golden_col_names` for custom column names. Keep reference answers separate from inputs. Pass shared demonstrations through `constant_prompt_placeholder_value`.
+
+## How the repository fits together
+
+[`ProCUT.run`](src/procut/procut.py) connects the components below. The [notebook](examples/example_gsm8k.ipynb) calls them individually so you can inspect intermediate results or replace one step.
+
+| Component | Responsibility |
+| --- | --- |
+| [Templates](src/procut/models.py) and [splitters](src/procut/prompt_split) | Represent a prompt and divide it into labeled, sentence, paragraph or model-selected segments. |
+| [Mask scorers](src/procut/prompt_mask_scorer) | Build variants by keeping, removing or substituting segments. |
+| [Datasets](src/procut/dataset), [benchmarks](src/procut/benchmark) and [evaluators](src/procut/evaluator) | Render examples, call the [model adapter](src/procut/utils/llm_utils.py) and score answers. |
+| [Attribution estimators](src/procut/attribution_estimation) | Assign a score or rank to each measured segment using leave-one-out, SHAP, LASSO or other methods. |
+| [Pruners](src/procut/prompt_pruner) | Apply a score threshold or removal budget and preserve the order of the remaining text. |
+
+Built-in benchmarks include GSM8K, BIG-Bench Hard, MMLU, SQuAD, MATH, HumanEval and MBPP. You can also supply a DataFrame or an existing scoring function. **Generated code is untrusted.** HumanEval and MBPP execution is disabled by default. Read the [isolation requirements](docs/benchmarks.md#running-code-benchmarks) before enabling it.
+
+## Contributing
+
+Bug reports, documentation improvements and new benchmark adapters are welcome. The [contribution guide](CONTRIBUTING.md) covers installation, [offline tests](tests) and how to submit a focused change. For a bug report, include a minimal example with synthetic data and the behavior you expected.
+
+## Citation and license
+
+If you use ProCut in your research, please cite the [EMNLP 2025 paper](https://aclanthology.org/2025.emnlp-industry.20/). GitHub's **Cite this repository** option uses [CITATION.cff](CITATION.cff).
+
+```bibtex
+@inproceedings{xu-etal-2025-procut,
+  title     = {{ProCut}: {LLM} Prompt Compression via Attribution Estimation},
+  author    = {Xu, Zhentao and Li, Fengyi and Chen, Albert C. and Wang, Xiaofeng},
+  booktitle = {Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing: Industry Track},
+  year      = {2025},
+  pages     = {285--309},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/2025.emnlp-industry.20},
+  url       = {https://aclanthology.org/2025.emnlp-industry.20/}
+}
+```
+
+- **Code** is available under the [MIT License](LICENSE).
+- **[Paper](docs/ProCut.pdf)** © 2025 Association for Computational Linguistics. This is an unmodified copy of the [published PDF](https://aclanthology.org/2025.emnlp-industry.20.pdf), distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) in accordance with [ACL's copyright policy](https://aclanthology.org/faq/copyright/).
+- **GSM8K** has its own [upstream MIT notice](examples/data/GSM8K-LICENSE). External models and datasets retain their respective terms.

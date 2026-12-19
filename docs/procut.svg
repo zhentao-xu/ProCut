@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="354" viewBox="0 0 1040 354" role="img" aria-labelledby="title desc">
+  <title id="title">How ProCut shortens the GSM8K template</title>
+  <desc id="desc">The role scores plus 0.33, the reasoning cue minus 0.33 and the worked examples plus 1.00. ProCut removes the cue and preserves the question and answer format. The template shrinks from 555 to 493 characters.</desc>
+  <defs>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; fill: #17334a; font-size: 18px }
+      .heading { font-size: 21px; font-weight: 700 }
+      .num { font-size: 16px; font-weight: 700; fill: white; text-anchor: middle }
+      .score { font-size: 17px; text-anchor: end; font-weight: 700; fill: #046d62 }
+      .cut { fill: #ad431c }
+      .fixed { font-size: 16px; fill: #50647a }
+      .result { font-size: 17px; font-weight: 700 }
+      .good { fill: #046d62 }
+    </style>
+    <g id="lock" stroke="#546c82" stroke-width="1.8" fill="none">
+      <rect x="1" y="7" width="13" height="10" rx="2"/>
+      <path d="M4 7 V4.5a3.5 3.5 0 0 1 7 0V7"/>
+    </g>
+    <g id="arrow" stroke="#7b94a6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M0 0H35m-7 -7 7 7-7 7"/>
+    </g>
+    <g id="scissors" stroke="#ad431c" stroke-width="2.2" fill="none" stroke-linecap="round">
+      <circle cx="4" cy="4" r="3.3"/><circle cx="4" cy="18" r="3.3"/>
+      <path d="M7 6 23 19M7 16 23 3"/>
+    </g>
+  </defs>
+  <rect x="1" y="1" width="1038" height="352" rx="20" fill="#f7fafc" stroke="#d9e4eb"/>
+  <circle cx="44" cy="40" r="15" fill="#17334a"/><text x="44" y="46" class="num">1</text>
+  <text x="70" y="47" class="heading">Split the template</text>
+  <use href="#arrow" x="305" y="40"/>
+  <circle cx="383" cy="40" r="15" fill="#17334a"/><text x="383" y="46" class="num">2</text>
+  <text x="409" y="47" class="heading">Measure each part</text>
+  <use href="#arrow" x="652" y="40"/>
+  <circle cx="727" cy="40" r="15" fill="#087b72"/><text x="727" y="46" class="num">3</text>
+  <text x="753" y="47" class="heading">Prune and reuse</text>
+  <g transform="translate(30 73)">
+    <rect width="280" height="37" rx="7" fill="#e0f2ed"/>
+    <rect y="44" width="280" height="37" rx="7" fill="#fce6d9"/>
+    <rect y="88" width="280" height="37" rx="7" fill="#e0f2ed"/>
+    <rect y="132" width="280" height="37" rx="7" fill="#e7edf4"/>
+    <rect y="176" width="280" height="37" rx="7" fill="#e7edf4"/>
+    <text x="16" y="25">Role</text>
+    <text x="16" y="69" class="cut">Reasoning cue</text>
+    <text x="16" y="113">Worked examples</text>
+    <text x="16" y="157">{question}</text>
+    <text x="16" y="201">Answer format</text>
+    <use href="#lock" x="248" y="142"/><use href="#lock" x="248" y="186"/>
+  </g>
+  <g transform="translate(370 73)">
+    <path d="M59 2V123" stroke="#9eb3c2" stroke-width="1.5"/>
+    <rect x="59" y="10" width="47" height="17" rx="3" fill="#087b72"/>
+    <rect x="12" y="54" width="47" height="17" rx="3" fill="#c4562a"/>
+    <rect x="59" y="98" width="141" height="17" rx="3" fill="#087b72"/>
+    <text x="266" y="25" class="score">+0.33</text>
+    <text x="266" y="69" class="score cut">−0.33</text>
+    <text x="266" y="113" class="score">+1.00</text>
+    <use href="#lock" x="51" y="142"/><use href="#lock" x="51" y="186"/>
+    <text x="79" y="157" class="fixed">Kept fixed</text>
+    <text x="79" y="201" class="fixed">Kept fixed</text>
+  </g>
+  <g transform="translate(712 73)">
+    <rect width="298" height="37" rx="7" fill="#e0f2ed"/>
+    <rect y="88" width="298" height="37" rx="7" fill="#e0f2ed"/>
+    <rect y="132" width="298" height="37" rx="7" fill="#e7edf4"/>
+    <rect y="176" width="298" height="37" rx="7" fill="#e7edf4"/>
+    <text x="16" y="25">Role</text>
+    <use href="#scissors" x="16" y="51"/>
+    <text x="53" y="69" class="cut">Cue removed</text>
+    <path d="M176 63H287" stroke="#d38866" stroke-width="1.8" stroke-dasharray="5 5"/>
+    <text x="16" y="113">Worked examples</text>
+    <text x="16" y="157">{question}</text>
+    <text x="16" y="201">Answer format</text>
+    <use href="#lock" x="266" y="142"/><use href="#lock" x="266" y="186"/>
+  </g>
+  <path d="M30 301H1010" stroke="#d5e1e9"/>
+  <text x="30" y="331" class="result">555 characters</text>
+  <text x="370" y="331" class="fixed">Leave-one-out attribution</text>
+  <text x="712" y="331" class="result good">493 characters · 11.2% shorter</text>
+</svg>

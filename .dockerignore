@@ -1,0 +1,15 @@
+**
+!Dockerfile
+!pyproject.toml
+!uv.lock
+!README.md
+!LICENSE
+!src/procut/**/*.py
+!examples/example_gsm8k.ipynb
+!examples/gsm8k_demo.py
+!examples/data/*
+!scripts/check_notebook.py
+!docs/*.md
+!docs/ProCut.pdf
+!docs/procut.svg
+!PYPI.md
