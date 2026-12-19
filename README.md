@@ -145,6 +145,7 @@ compressed, full, retained = ProCUT(verbose="silent").run(
     llm_config_for_answering=LMConfig(lm_id=os.environ["PROCUT_MODEL"], lm_args={}),
     evaluation_method_name="exact_match",
     attribution_estimation_method="loo",
+    show_progress=True,
     pruner_hard_remove_threshold=0.0,
 )
 

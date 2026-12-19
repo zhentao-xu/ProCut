@@ -1,6 +1,6 @@
 [project]
 name = "procut"
-version = "0.3.2"
+version = "0.3.3"
 description = "Prompt compression via segment attribution estimation"
 readme = "PYPI.md"
 license = "MIT"

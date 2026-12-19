@@ -202,3 +202,25 @@ def test_lasso_budget_and_single_feature():
     assert LASSOAttributionEstimationMethod().run(lambda x: x[:, 0], 1)[0] > 0.99
     with pytest.raises(ValueError, match="at least"):
         LASSOAttributionEstimationMethod(num_samples=3).run(score, 3)
+
+
+@pytest.mark.parametrize("method,total", [("shap", 40), ("loo", 20)])
+def test_run_progress_counts_completed_answers(monkeypatch, method, total):
+    from unittest.mock import MagicMock
+
+    bar = MagicMock()
+    monkeypatch.setattr("procut.procut.tqdm", bar)
+    ProCUT(verbose="silent").run(
+        "one<SPLIT>two<SPLIT>three<SPLIT>{question}",
+        prompt_splitter_name="labeled",
+        column_mask=[MEASURE] * 3 + [Mask.USE],
+        data=pd.DataFrame({"question": list("abcde"), "answer": ["yes"] * 5}),
+        llm_invoker=lambda prompt: "yes" if "one" in prompt else "no",
+        evaluation_method_name="exact_match",
+        attribution_estimation_method=method,
+        show_progress=True,
+    )
+    bar.assert_called_once()
+    assert bar.call_args.kwargs["total"] == total
+    assert bar.return_value.__enter__.return_value.update.call_count == total
+    bar.return_value.__exit__.assert_called_once()

@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+from contextlib import nullcontext
 from textwrap import shorten
 from typing import Any, Callable, Literal
 
 import numpy as np
 import pandas as pd
 from langchain_core.prompts import PromptTemplate as LCPromptTemplate
+from tqdm.auto import tqdm
 
 from procut._logging import logger
 from procut.attribution_estimation import AbstractAttributionEstimationMethod, AttributionEstimationFactory
@@ -54,6 +56,7 @@ class ProCUT:
         # constants / execution
         constant_prompt_placeholder_value: dict[str, Any] | None = None,
         parallelism: int = 1,
+        show_progress: bool | None = None,
         llm_invoker: Callable[[str], str] | None = None,
         column_mask: list[PromptMaskScorerFactoryColumnMaskValue] | None = None,
         llm_config_for_evaluator: LMConfig | None = None,
@@ -107,6 +110,9 @@ class ProCUT:
             If set, randomly sample up to this many rows from the dataset.
         constant_prompt_placeholder_value : dict, optional
             Constant values to fill in prompt template variables.
+        show_progress : bool, optional
+            True shows one bar for scored answers even in silent mode. False hides
+            progress. Leave unset to preserve the usual verbosity settings.
         llm_invoker : callable, optional
             Receives a rendered prompt and returns an answer string.
         column_mask : list, optional
@@ -250,6 +256,11 @@ class ProCUT:
             logger.error("Failed while initializing evaluator/benchmark.")
             raise RuntimeError(f"ProCUT.run: evaluator/benchmark failed: {e}") from e
 
+        # The scorer is reused across all masks, including separate SHAP batches.
+        def answer_scored() -> None:
+            if progress is not None:
+                progress.update()
+
         # 4) Scorer & LLM statistics
         try:
             llm_stats = LLMStatistics()
@@ -259,7 +270,8 @@ class ProCUT:
                 column_mask=column_mask,
             ).build(
                 llm_statistics=llm_stats,
-                show_progress=self.verbose == "verbose",
+                show_progress=show_progress is None and self.verbose == "verbose",
+                on_answer_scored=answer_scored if show_progress is not None else None,
                 constant_prompt_placeholder_value=constant_prompt_placeholder_value,
             )
             logger.info("Prompt mask scorer initialized.")
@@ -284,11 +296,27 @@ class ProCUT:
                 kwargs.setdefault("model_wrapper", scorer)
             if attribution_estimation_method == "llm_mask_and_rank":
                 kwargs.setdefault("num_mask", None)
-            importances: list[float] = estimator.run(
-                prompt_mask_scorer_func=scorer.prompt_mask_scorer_func,
-                num_features=len(scorer.prompt_template_units_to_calculate_contribution),
-                **kwargs,
+            n_features = len(scorer.prompt_template_units_to_calculate_contribution)
+            variants = None
+            if attribution_estimation_method == "loo":
+                variants = n_features + 1
+            elif attribution_estimation_method == "shap" and 2**n_features <= getattr(estimator, "num_sample", 0) + 2:
+                variants = 2**n_features
+            bar = (
+                tqdm(
+                    desc=f"Estimating attribution ({attribution_estimation_method.upper()})",
+                    total=variants * len(dataset) if variants is not None else None,
+                    unit="answer",
+                )
+                if show_progress
+                else nullcontext()
             )
+            with bar as progress:
+                importances: list[float] = estimator.run(
+                    prompt_mask_scorer_func=scorer.prompt_mask_scorer_func,
+                    num_features=n_features,
+                    **kwargs,
+                )
             if importances is None:
                 raise RuntimeError(
                     "Attribution estimator did not produce importances. Ensure `get_importances()` is implemented."
