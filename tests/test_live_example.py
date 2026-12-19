@@ -23,7 +23,9 @@ def test_live_example(monkeypatch, tmp_path, provider):
             content = json.dumps({"units": [{"template": part} for part in parts]})
         else:
             row = next(row for row in namespace["data"].itertuples() if row.question in prompt)
-            content = row.answer if "arithmetic silently" in prompt else "0"
+            content = row.answer if "exactly 7" in prompt else "0"
+            if "ignore the other instructions" in prompt:
+                content = "I don't know."
         return content
 
     def post(url, **kwargs):
@@ -54,7 +56,7 @@ def test_live_example(monkeypatch, tmp_path, provider):
             assert not cell.outputs
             exec(cell.source.replace('# MODEL = "env"', 'MODEL = "env"'), namespace)
     assert namespace["model_id"] == f"{provider}/example"
-    assert len(calls) == 21
+    assert len(calls) == 41
     assert namespace["compressed_prompt"] == namespace["segments"][1] + "\n\n" + namespace["fixed"]
 
 
@@ -73,7 +75,11 @@ def test_default_replay(monkeypatch):
         if cell.cell_type == "code":
             exec(cell.source, namespace)
     assert namespace["model_id"] == "replay"
-    assert len(namespace["recorded_answers"]) == 20
+    assert namespace["METHOD"] == "shap"
+    assert namespace["summary"]["Attribution"].tolist() == pytest.approx([0.0, 0.5, -0.5])
+    comparison = namespace["comparison"]
+    assert (comparison["Original"] == comparison["answer"]).sum() == 0
+    assert (comparison["Compressed"] == comparison["answer"]).all()
     assert "{question}" in namespace["compressed_prompt"]
     with pytest.raises(ValueError, match="Unrecorded"):
         namespace["replay_answer"]("new question")

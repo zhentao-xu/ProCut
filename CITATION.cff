@@ -5,7 +5,7 @@ type: software
 authors:
   - name: "ProCut contributors"
 repository-code: "https://github.com/zhentao-xu/ProCut"
-version: "0.3.1"
+version: "0.3.2"
 license: MIT
 preferred-citation:
   type: conference-paper

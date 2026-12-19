@@ -4,16 +4,16 @@
 
 Zhentao Xu, Fengyi Li, Albert C. Chen and Xiaofeng Wang
 
-[**Paper PDF**](docs/ProCut.pdf) · [**Quickstart**](#quickstart) · [**GSM8K notebook**](examples/example_gsm8k.ipynb) · [Model setup](docs/providers.md) · [Benchmarks](docs/benchmarks.md) · [BibTeX](#citation-and-license)
+[**Paper PDF**](docs/ProCut.pdf) · [**Quickstart**](#quickstart) · [**Demo notebook**](examples/example.ipynb) · [**GSM8K notebook**](examples/example_gsm8k.ipynb) · [Model setup](docs/providers.md) · [Benchmarks](docs/benchmarks.md) · [BibTeX](#citation-and-license)
 
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zhentao-xu/ProCut/blob/main/examples/example_gsm8k.ipynb)
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/zhentao-xu/ProCut/blob/main/examples/example.ipynb)
 [![Compatibility](https://github.com/zhentao-xu/ProCut/actions/workflows/compatibility.yml/badge.svg?branch=main)](https://github.com/zhentao-xu/ProCut/actions/workflows/compatibility.yml)
 
 **Which parts of your prompt actually help?** ProCut measures how each instruction or example affects model accuracy, then removes low-scoring segments to produce a shorter, reusable prompt. No training is required.
 
-[Open in Colab](https://colab.research.google.com/github/zhentao-xu/ProCut/blob/main/examples/example_gsm8k.ipynb) and choose **Runtime → Run all** on a Python 3.12 CPU runtime. [Private repository setup](docs/environments.md#google-colab) requires one extra upload.
+[Open in Colab](https://colab.research.google.com/github/zhentao-xu/ProCut/blob/main/examples/example.ipynb) and choose **Runtime → Run all** on a Python 3.12 CPU runtime. The [demo notebook](examples/example.ipynb) uses SHAP to score three instructions and compares the original and compressed prompts on five questions. Replay runs without an API key.
 
-Try it on five GSM8K questions in the [offline notebook](examples/example_gsm8k.ipynb). Compare leave-one-out and SHAP, inspect the shortened prompt, and check its accuracy without an API key.
+For a second example, try five GSM8K questions in the [offline notebook](examples/example_gsm8k.ipynb). Compare leave-one-out and SHAP, inspect the shortened prompt, and check its accuracy without an API key.
 
 ![ProCut splits a math prompt, scores three optional segments and removes the reasoning cue. The question and answer format stay fixed. The template shrinks from 555 to 493 characters.](docs/procut.svg)
 
@@ -34,7 +34,7 @@ ProCut works best when you reuse a prompt across many inputs and have a way to s
 
 ### Choose a demo
 
-Starting with 0.3.1, `procut demo` opens the general tutorial. Use `procut demo-gsm8k` for the original offline walkthrough.
+`procut demo` opens the general tutorial with SHAP selected by default. Use `procut demo-gsm8k` for the original offline walkthrough.
 
 Use Python 3.12 or newer. Install once, then choose either command.
 
